@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity 0.8.24;
+pragma solidity ^0.8.24;
 
 /// @title AuctionBase (version provisoire - partie de Zeineb Chehidi)
 /// @dev Contrat NEUTRE : ni faille, ni protection. Flux d'enchere commun.
