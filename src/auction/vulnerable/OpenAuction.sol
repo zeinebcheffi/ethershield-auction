@@ -5,44 +5,63 @@ import {AuctionBase} from "../AuctionBase.sol";
 
 /// @dev VOLONTAIREMENT VULNÉRABLE : usage pédagogique uniquement.
 /// @notice Enchère ouverte : le montant de chaque offre est visible dans le mempool
-/// avant d'être incluse dans un bloc. Un attaquant peut donc copier l'offre et
+/// avant d'être incluse dans un bloc. Un attaquant peut copier l'offre et
 /// surenchérir avec un gas price plus élevé pour passer devant (front-running).
 contract OpenAuction is AuctionBase {
-    // FAILLE : le montant de bid() est en clair dans la transaction. Le contrat
-    // ne fait rien pour le masquer. La faille est dans le réseau (mempool public),
-    // la preuve se fait dans les tests et le script d'attaque.
+    mapping(address => uint256) public pendingReturns;
 
-    /// @dev Clôture l'enchère une fois endTime atteint et paie le vendeur
-    /// si l'offre gagnante atteint le prix de réserve.
+    // FAILLE : le montant de bid() est en clair dans la transaction, avant son
+    // inclusion dans un bloc. Ce contrat ne fait rien pour le masquer.
+    // Les remboursements utilisent le pull payment : ce n'est PAS la faille ici.
+
+    /// @dev Crédite le remboursement au lieu de l'envoyer (pull payment).
+    function _refundPreviousBidder(address bidder, uint256 amount) internal override {
+        pendingReturns[bidder] += amount;
+    }
+
+    /// @dev Retrait par le bénéficiaire (CEI : solde remis à zéro et événement avant l'envoi).
+    function withdraw() external {
+        uint256 amount = pendingReturns[msg.sender];
+        require(amount > 0, "Rien a retirer");
+
+        pendingReturns[msg.sender] = 0;
+        emit Withdrawn(msg.sender, amount);
+
+        (bool ok,) = payable(msg.sender).call{value: amount}("");
+        require(ok, "Retrait echoue");
+    }
+
+    /// @dev Clôture l'enchère. Le vendeur est crédité si la réserve est atteinte,
+    /// sinon le meilleur enchérisseur est remboursé (pas de fonds bloqués).
     function endAuction(uint256 id) public override {
         Auction storage a = auctions[id];
-        require(!a.ended && !a.cancelled, "Enchere terminee");
+        require(!a.ended && !a.cancelled, "Enchere close");
         require(block.timestamp >= a.endTime, "Enchere encore active");
 
         a.ended = true;
 
         if (a.highestBidder != address(0) && a.highestBid >= a.reservePrice) {
-            (bool ok,) = payable(a.seller).call{value: a.highestBid}("");
-            require(ok, "Paiement vendeur echoue");
+            pendingReturns[a.seller] += a.highestBid;
+            emit AuctionEnded(id, a.highestBidder, a.highestBid);
+        } else {
+            if (a.highestBidder != address(0)) {
+                pendingReturns[a.highestBidder] += a.highestBid;
+            }
+            emit AuctionEnded(id, address(0), 0);
         }
     }
 
-    /// @dev Annulation par le vendeur tant que l'enchère n'est pas terminée.
+    /// @dev Annulation par le vendeur tant que l'enchère n'est pas close.
     function cancelAuction(uint256 id) public override {
         Auction storage a = auctions[id];
         require(msg.sender == a.seller, "Seul le vendeur peut annuler");
-        require(!a.ended && !a.cancelled, "Enchere terminee");
+        require(!a.ended && !a.cancelled, "Enchere close");
 
         a.cancelled = true;
 
         if (a.highestBidder != address(0)) {
             _refundPreviousBidder(a.highestBidder, a.highestBid);
         }
-    }
-
-    /// @dev Remboursement par envoi direct de l'ETH (push payment).
-    function _refundPreviousBidder(address bidder, uint256 amount) internal override {
-        (bool ok,) = payable(bidder).call{value: amount}("");
-        require(ok, "Remboursement echoue");
+        emit AuctionCancelled(id);
     }
 }
