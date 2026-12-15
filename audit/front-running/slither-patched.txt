@@ -1,0 +1,22 @@
+12:SealedAuction.commitBid(uint256,bytes32) (src/auction/patched/SealedAuction.sol#24-34) uses timestamp for comparisons
+14:	- require(bool,string)(a.seller != address(0),Enchere inexistante) (src/auction/patched/SealedAuction.sol#26)
+15:	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/patched/SealedAuction.sol#27)
+16:	- require(bool,string)(block.timestamp < a.endTime,Phase de commit terminee) (src/auction/patched/SealedAuction.sol#28)
+17:	- require(bool,string)(msg.value >= a.reservePrice,Depot insuffisant) (src/auction/patched/SealedAuction.sol#30)
+18:SealedAuction.revealBid(uint256,uint256,bytes32) (src/auction/patched/SealedAuction.sol#38-64) uses timestamp for comparisons
+20:	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/patched/SealedAuction.sol#40)
+21:	- require(bool,string)(block.timestamp >= a.endTime,Reveal pas encore ouvert) (src/auction/patched/SealedAuction.sol#41)
+22:	- require(bool,string)(block.timestamp < a.endTime + REVEAL_WINDOW,Phase de reveal terminee) (src/auction/patched/SealedAuction.sol#42)
+23:	- require(bool,string)(amount >= a.reservePrice,Offre sous la reserve) (src/auction/patched/SealedAuction.sol#48)
+24:	- require(bool,string)(amount > a.highestBid,Offre trop basse) (src/auction/patched/SealedAuction.sol#50)
+25:SealedAuction.endAuction(uint256) (src/auction/patched/SealedAuction.sol#67-84) uses timestamp for comparisons
+27:	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/patched/SealedAuction.sol#69)
+28:	- require(bool,string)(block.timestamp >= a.endTime + REVEAL_WINDOW,Reveal en cours) (src/auction/patched/SealedAuction.sol#70)
+29:SealedAuction.cancelAuction(uint256) (src/auction/patched/SealedAuction.sol#87-95) uses timestamp for comparisons
+31:	- require(bool,string)(msg.sender == a.seller,Seul le vendeur peut annuler) (src/auction/patched/SealedAuction.sol#89)
+32:	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/patched/SealedAuction.sol#90)
+33:	- require(bool,string)(block.timestamp < a.endTime,Enchere deja en reveal) (src/auction/patched/SealedAuction.sol#91)
+34:SealedAuction.claimDeposit(uint256) (src/auction/patched/SealedAuction.sol#99-108) uses timestamp for comparisons
+36:	- require(bool,string)(a.ended || a.cancelled,Enchere encore ouverte) (src/auction/patched/SealedAuction.sol#101)
+48:Low level call in SealedAuction.withdraw() (src/auction/patched/SealedAuction.sol#116-125):
+49:	- (ok,None) = address(msg.sender).call{value: amount}() (src/auction/patched/SealedAuction.sol#123)

@@ -1,0 +1,53 @@
+'forge clean' running (wd: /home/koutouf/ethershield-auction)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: /home/koutouf/ethershield-auction)
+INFO:Detectors:
+Detector: timestamp
+AuctionBase.bid(uint256) (src/auction/AuctionBase.sol#41-58) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(a.seller != address(0),Enchere inexistante) (src/auction/AuctionBase.sol#43)
+	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/AuctionBase.sol#44)
+	- require(bool,string)(block.timestamp < a.endTime,Enchere expiree) (src/auction/AuctionBase.sol#45)
+	- require(bool,string)(msg.value > a.highestBid,Offre trop basse) (src/auction/AuctionBase.sol#46)
+SealedAuction.commitBid(uint256,bytes32) (src/auction/patched/SealedAuction.sol#24-34) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(a.seller != address(0),Enchere inexistante) (src/auction/patched/SealedAuction.sol#26)
+	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/patched/SealedAuction.sol#27)
+	- require(bool,string)(block.timestamp < a.endTime,Phase de commit terminee) (src/auction/patched/SealedAuction.sol#28)
+	- require(bool,string)(msg.value >= a.reservePrice,Depot insuffisant) (src/auction/patched/SealedAuction.sol#30)
+SealedAuction.revealBid(uint256,uint256,bytes32) (src/auction/patched/SealedAuction.sol#38-64) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/patched/SealedAuction.sol#40)
+	- require(bool,string)(block.timestamp >= a.endTime,Reveal pas encore ouvert) (src/auction/patched/SealedAuction.sol#41)
+	- require(bool,string)(block.timestamp < a.endTime + REVEAL_WINDOW,Phase de reveal terminee) (src/auction/patched/SealedAuction.sol#42)
+	- require(bool,string)(amount >= a.reservePrice,Offre sous la reserve) (src/auction/patched/SealedAuction.sol#48)
+	- require(bool,string)(amount > a.highestBid,Offre trop basse) (src/auction/patched/SealedAuction.sol#50)
+SealedAuction.endAuction(uint256) (src/auction/patched/SealedAuction.sol#67-84) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/patched/SealedAuction.sol#69)
+	- require(bool,string)(block.timestamp >= a.endTime + REVEAL_WINDOW,Reveal en cours) (src/auction/patched/SealedAuction.sol#70)
+SealedAuction.cancelAuction(uint256) (src/auction/patched/SealedAuction.sol#87-95) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(msg.sender == a.seller,Seul le vendeur peut annuler) (src/auction/patched/SealedAuction.sol#89)
+	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/patched/SealedAuction.sol#90)
+	- require(bool,string)(block.timestamp < a.endTime,Enchere deja en reveal) (src/auction/patched/SealedAuction.sol#91)
+SealedAuction.claimDeposit(uint256) (src/auction/patched/SealedAuction.sol#99-108) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(a.ended || a.cancelled,Enchere encore ouverte) (src/auction/patched/SealedAuction.sol#101)
+OpenAuction.endAuction(uint256) (src/auction/vulnerable/OpenAuction.sol#36-52) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/vulnerable/OpenAuction.sol#38)
+	- require(bool,string)(block.timestamp >= a.endTime,Enchere encore active) (src/auction/vulnerable/OpenAuction.sol#39)
+OpenAuction.cancelAuction(uint256) (src/auction/vulnerable/OpenAuction.sol#55-66) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(msg.sender == a.seller,Seul le vendeur peut annuler) (src/auction/vulnerable/OpenAuction.sol#57)
+	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/vulnerable/OpenAuction.sol#58)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in SealedAuction.withdraw() (src/auction/patched/SealedAuction.sol#116-125):
+	- (ok,None) = address(msg.sender).call{value: amount}() (src/auction/patched/SealedAuction.sol#123)
+Low level call in OpenAuction.withdraw() (src/auction/vulnerable/OpenAuction.sol#23-32):
+	- (ok,None) = address(msg.sender).call{value: amount}() (src/auction/vulnerable/OpenAuction.sol#30)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:. analyzed (3 contracts with 102 detectors), 10 result(s) found

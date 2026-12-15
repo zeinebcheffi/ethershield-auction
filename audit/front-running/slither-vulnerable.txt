@@ -1,0 +1,8 @@
+37:OpenAuction.endAuction(uint256) (src/auction/vulnerable/OpenAuction.sol#36-52) uses timestamp for comparisons
+39:	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/vulnerable/OpenAuction.sol#38)
+40:	- require(bool,string)(block.timestamp >= a.endTime,Enchere encore active) (src/auction/vulnerable/OpenAuction.sol#39)
+41:OpenAuction.cancelAuction(uint256) (src/auction/vulnerable/OpenAuction.sol#55-66) uses timestamp for comparisons
+43:	- require(bool,string)(msg.sender == a.seller,Seul le vendeur peut annuler) (src/auction/vulnerable/OpenAuction.sol#57)
+44:	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/vulnerable/OpenAuction.sol#58)
+50:Low level call in OpenAuction.withdraw() (src/auction/vulnerable/OpenAuction.sol#23-32):
+51:	- (ok,None) = address(msg.sender).call{value: amount}() (src/auction/vulnerable/OpenAuction.sol#30)
