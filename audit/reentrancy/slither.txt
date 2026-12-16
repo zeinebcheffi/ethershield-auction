@@ -1,0 +1,81 @@
+'forge clean' running (wd: /home/linux/ethershield-auction)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: /home/linux/ethershield-auction)
+INFO:Detectors:
+Detector: reentrancy-eth
+Reentrancy in AdminAuction.withdraw() (src/auction/vulnerable/AdminAuction.sol#67-76):
+	External calls:
+	- (ok,None) = msg.sender.call{value: amount}() (src/auction/vulnerable/AdminAuction.sol#71)
+	State variables written after the call(s):
+	- pendingReturns[msg.sender] = 0 (src/auction/vulnerable/AdminAuction.sol#74)
+	AdminAuction.pendingReturns (src/auction/vulnerable/AdminAuction.sol#16) can be used in cross function reentrancies:
+	- AdminAuction._refundPreviousBidder(address,uint256) (src/auction/vulnerable/AdminAuction.sol#26-28)
+	- AdminAuction._settle(AuctionBase.Auction) (src/auction/vulnerable/AdminAuction.sol#79-89)
+	- AdminAuction.cancelAuction(uint256) (src/auction/vulnerable/AdminAuction.sol#42-52)
+	- AdminAuction.pendingReturns (src/auction/vulnerable/AdminAuction.sol#16)
+	- AdminAuction.withdraw() (src/auction/vulnerable/AdminAuction.sol#67-76)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1
+INFO:Detectors:
+Detector: locked-ether
+Contract locking ether found:
+	Contract AuctionHijacker (src/attackers/AuctionHijacker.sol#16-45) has payable functions:
+	 - AuctionHijacker.receive() (src/attackers/AuctionHijacker.sol#44)
+	But does not have a function to withdraw the ether
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#contracts-that-lock-ether
+INFO:Detectors:
+Detector: missing-zero-check
+AdminAuction.setFeeRecipient(address).newRecipient (src/auction/vulnerable/AdminAuction.sol#61) lacks a zero-check on :
+		- feeRecipient = newRecipient (src/auction/vulnerable/AdminAuction.sol#63)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: reentrancy-events
+Reentrancy in AdminAuction.withdraw() (src/auction/vulnerable/AdminAuction.sol#67-76):
+	External calls:
+	- (ok,None) = msg.sender.call{value: amount}() (src/auction/vulnerable/AdminAuction.sol#71)
+	Event emitted after the call(s):
+	- Withdrawn(msg.sender,amount) (src/auction/vulnerable/AdminAuction.sol#75)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+INFO:Detectors:
+Detector: timestamp
+AuctionBase.bid(uint256) (src/auction/AuctionBase.sol#41-58) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(a.seller != address(0),Enchere inexistante) (src/auction/AuctionBase.sol#43)
+	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/AuctionBase.sol#44)
+	- require(bool,string)(block.timestamp < a.endTime,Enchere expiree) (src/auction/AuctionBase.sol#45)
+	- require(bool,string)(msg.value > a.highestBid,Offre trop basse) (src/auction/AuctionBase.sol#46)
+AdminAuctionSecure.endAuction(uint256) (src/auction/patched/AdminAuctionSecure.sol#35-45) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(a.seller != address(0),Enchere inexistante) (src/auction/patched/AdminAuctionSecure.sol#37)
+	- require(bool,string)(msg.sender == a.seller || hasRole(ADMIN_ROLE,msg.sender),Non autorise) (src/auction/patched/AdminAuctionSecure.sol#38)
+	- require(bool,string)(block.timestamp >= a.endTime,Enchere en cours) (src/auction/patched/AdminAuctionSecure.sol#39)
+	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/patched/AdminAuctionSecure.sol#40)
+AdminAuctionSecure.cancelAuction(uint256) (src/auction/patched/AdminAuctionSecure.sol#47-57) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(msg.sender == a.seller,Reserve au vendeur) (src/auction/patched/AdminAuctionSecure.sol#49)
+	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/patched/AdminAuctionSecure.sol#50)
+AdminAuction.endAuction(uint256) (src/auction/vulnerable/AdminAuction.sol#32-40) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(a.seller != address(0),Enchere inexistante) (src/auction/vulnerable/AdminAuction.sol#34)
+	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/vulnerable/AdminAuction.sol#35)
+AdminAuction.cancelAuction(uint256) (src/auction/vulnerable/AdminAuction.sol#42-52) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(msg.sender == a.seller,Reserve au vendeur) (src/auction/vulnerable/AdminAuction.sol#44)
+	- require(bool,string)(! a.ended && ! a.cancelled,Enchere close) (src/auction/vulnerable/AdminAuction.sol#45)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in AdminAuctionSecure.withdraw() (src/auction/patched/AdminAuctionSecure.sol#74-83):
+	- (ok,None) = msg.sender.call{value: amount}() (src/auction/patched/AdminAuctionSecure.sol#81)
+Low level call in AdminAuction.withdraw() (src/auction/vulnerable/AdminAuction.sol#67-76):
+	- (ok,None) = msg.sender.call{value: amount}() (src/auction/vulnerable/AdminAuction.sol#71)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+Detector: unindexed-event-address
+Event AdminAuctionSecure.FeeRecipientUpdated(address,address) (src/auction/patched/AdminAuctionSecure.sol#22) has address parameters but no indexed parameters
+Event AdminAuction.FeeRecipientUpdated(address,address) (src/auction/vulnerable/AdminAuction.sol#19) has address parameters but no indexed parameters
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unindexed-event-address-parameters
+INFO:Detectors:
+Detector: immutable-states
+AdminAuction.admin (src/auction/vulnerable/AdminAuction.sol#12) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:. analyzed (14 contracts with 102 detectors), 14 result(s) found
